@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lịch đi làm Thứ 7 cách tuần</title>
+    <style>
+      :root{
+        --bg0:#0b1220;
+        --bg1:#0f1a2e;
+        --card: rgba(255,255,255,.06);
+        --card2: rgba(255,255,255,.08);
+        --border: rgba(255,255,255,.10);
+        --text:#eaf0ff;
+        --muted: rgba(234,240,255,.70);
+        --shadow: 0 18px 60px rgba(0,0,0,.38);
+        --r12: 12px;
+        --r16: 16px;
+        --r20: 20px;
+        --accent:#7c5cff;
+        --ok:#3ddc97;
+        --warn:#ffb020;
+        --bad:#ff4d6d;
+      }
+      *{ box-sizing: border-box; }
+      html,body{ height: 100%; }
+      body{
+        margin:0;
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(1200px 700px at 12% 10%, rgba(124,92,255,.35), transparent 55%),
+          radial-gradient(900px 600px at 86% 22%, rgba(61,220,151,.22), transparent 55%),
+          radial-gradient(800px 560px at 60% 92%, rgba(255,176,32,.14), transparent 60%),
+          linear-gradient(180deg, var(--bg0), var(--bg1));
+      }
+      a{ color: inherit; }
+      .wrap{
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 28px 18px 40px;
+      }
+      header{
+        display:flex;
+        gap: 14px;
+        align-items: flex-end;
+        justify-content: space-between;
+        margin-bottom: 18px;
+      }
+      .title{
+        display:flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .title h1{
+        font-size: clamp(20px, 2.2vw, 28px);
+        margin:0;
+        letter-spacing: .2px;
+      }
+      .title p{
+        margin:0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.35;
+      }
+      .panel{
+        background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.05));
+        border: 1px solid var(--border);
+        border-radius: var(--r20);
+        box-shadow: var(--shadow);
+        padding: 14px;
+        display:flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+      }
+      .field{
+        display:flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 190px;
+      }
+      .field label{
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .field input, .field select, .field button{
+        height: 38px;
+        border-radius: 12px;
+        border: 1px solid rgba(255,255,255,.14);
+        background: rgba(255,255,255,.08);
+        color: var(--text);
+        outline: none;
+        padding: 0 12px;
+      }
+      .field input::placeholder{ color: rgba(234,240,255,.45); }
+      .field input:focus, .field select:focus{
+        border-color: rgba(124,92,255,.65);
+        box-shadow: 0 0 0 4px rgba(124,92,255,.18);
+      }
+      .row{
+        display:flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .btn{
+        cursor: pointer;
+        background: linear-gradient(180deg, rgba(124,92,255,.95), rgba(124,92,255,.72));
+        border: 1px solid rgba(255,255,255,.14);
+        box-shadow: 0 10px 25px rgba(124,92,255,.22);
+        font-weight: 650;
+      }
+      .btn:active{ transform: translateY(1px); }
+      .legend{
+        display:flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+        color: var(--muted);
+        font-size: 12px;
+        margin: 10px 0 18px;
+      }
+      .pill{
+        display:inline-flex;
+        align-items:center;
+        gap: 8px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(255,255,255,.12);
+        background: rgba(255,255,255,.06);
+      }
+      .dot{
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        display:inline-block;
+      }
+      .dot.ok{ background: rgba(61,220,151,.95); }
+      .dot.bad{ background: rgba(255,77,109,.95); }
+      .dot.muted{ background: rgba(234,240,255,.30); }
+      .grid{
+        display:flex;
+        gap: 14px;
+        align-items: stretch;
+        overflow-x: auto;
+        padding-bottom: 10px;
+        scroll-snap-type: x mandatory;
+        scroll-padding: 10px;
+        -webkit-overflow-scrolling: touch;
+      }
+      @media (max-width: 920px){
+        header{ flex-direction: column; align-items: stretch; }
+        .panel{ justify-content: flex-start; }
+      }
+      @media (max-width: 580px){
+        .field{ min-width: unset; width: 100%; }
+      }
+      .month{
+        width: 100%;
+        max-width: 500px;
+        flex: 0 0 500px;
+        scroll-snap-align: start;
+        border-radius: var(--r16);
+        border: 1px solid var(--border);
+        background: rgba(255,255,255,.05);
+        overflow: hidden;
+      }
+      .monthHeader{
+        display:flex;
+        align-items:center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 12px 12px 10px;
+        background: rgba(255,255,255,.06);
+        border-bottom: 1px solid rgba(255,255,255,.08);
+      }
+      .monthHeader .name{
+        font-weight: 700;
+        letter-spacing: .2px;
+      }
+      .monthHeader .small{
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .dow{
+        display:grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 0;
+        padding: 8px 10px 6px;
+        color: rgba(234,240,255,.72);
+        font-size: 11px;
+        letter-spacing: .4px;
+      }
+      .dow div{
+        text-align:center;
+        padding: 4px 0;
+      }
+      .days{
+        display:grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 6px;
+        padding: 10px;
+      }
+      .day{
+        border-radius: 14px;
+        border: 1px solid rgba(255,255,255,.10);
+        background: rgba(255,255,255,.04);
+        padding: 8px 8px 10px;
+        min-height: 56px;
+        display:flex;
+        flex-direction: column;
+        gap: 6px;
+        position: relative;
+      }
+      .day.muted{
+        opacity: .45;
+        filter: saturate(.75);
+      }
+      .day.today{
+        border-color: rgba(124,92,255,.65);
+        box-shadow: 0 0 0 4px rgba(124,92,255,.14);
+      }
+      .num{
+        font-size: 12px;
+        color: rgba(234,240,255,.85);
+        display:flex;
+        align-items:center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .badge{
+        font-size: 10px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        border: 1px solid rgba(255,255,255,.14);
+        background: rgba(255,255,255,.06);
+        color: rgba(234,240,255,.85);
+        white-space: nowrap;
+      }
+      .badge.work{
+        background: rgba(61,220,151,.12);
+        border-color: rgba(61,220,151,.30);
+        color: rgba(61,220,151,.95);
+      }
+      .badge.off{
+        background: rgba(255,77,109,.12);
+        border-color: rgba(255,77,109,.30);
+        color: rgba(255,77,109,.95);
+      }
+      .note{
+        font-size: 11px;
+        color: rgba(234,240,255,.62);
+        line-height: 1.25;
+      }
+      .satWork{
+        background: linear-gradient(180deg, rgba(61,220,151,.14), rgba(255,255,255,.04));
+      }
+      .satOff{
+        background: linear-gradient(180deg, rgba(255,77,109,.14), rgba(255,255,255,.04));
+      }
+      .footer{
+        margin-top: 20px;
+        color: rgba(234,240,255,.62);
+        font-size: 12px;
+        line-height: 1.45;
+      }
+      code{
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        font-size: 11px;
+        color: rgba(234,240,255,.82);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="title">
+          <h1>Lịch đi làm Thứ 7 cách tuần</h1>
+          <p>
+            Chọn <b>năm</b> và <b>Thứ 7 đầu tiên bạn đi làm</b> (làm mốc), lịch sẽ tự đánh dấu các Thứ 7 “đi làm / nghỉ” xen kẽ cho cả năm.
+          </p>
+        </div>
+        <div class="panel" role="group" aria-label="Cài đặt lịch">
+          <div class="field">
+            <label for="year">Năm</label>
+            <select id="year"></select>
+          </div>
+          <div class="field">
+            <label for="anchor">Thứ 7 đầu tiên đi làm (mốc)</label>
+            <input id="anchor" type="date" />
+          </div>
+          <div class="field" style="min-width: 140px;">
+            <label>&nbsp;</label>
+            <button id="apply" class="btn">Áp dụng</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="legend" aria-label="Chú thích">
+        <span class="pill"><span class="dot ok"></span>Thứ 7 đi làm</span>
+        <span class="pill"><span class="dot bad"></span>Thứ 7 nghỉ</span>
+        <span class="pill"><span class="dot muted"></span>Ngày thuộc tháng khác</span>
+        <span class="pill">Quy tắc: xen kẽ mỗi 7 ngày (chu kỳ 2 tuần)</span>
+      </div>
+
+      <main id="calendar" class="grid" aria-label="Lịch theo tháng"></main>
+
+      <div class="footer">
+        Gợi ý: nếu lịch của bạn đang “lệch tuần”, chỉ cần đổi lại đúng <b>Thứ 7 đầu tiên đi làm</b> làm mốc.
+        <br />
+        Công thức: một Thứ 7 là “đi làm” nếu số tuần chênh so với mốc là số chẵn.
+      </div>
+    </div>
+
+    <script>
+      const VN_MONTHS = [
+        "Tháng 1","Tháng 2","Tháng 3","Tháng 4","Tháng 5","Tháng 6",
+        "Tháng 7","Tháng 8","Tháng 9","Tháng 10","Tháng 11","Tháng 12"
+      ];
+      const VN_DOW = ["T2","T3","T4","T5","T6","T7","CN"];
+
+      const $year = document.getElementById("year");
+      const $anchor = document.getElementById("anchor");
+      const $apply = document.getElementById("apply");
+      const $calendar = document.getElementById("calendar");
+
+      function pad2(n){ return String(n).padStart(2, "0"); }
+      function toISODate(d){
+        const y = d.getFullYear();
+        const m = pad2(d.getMonth() + 1);
+        const day = pad2(d.getDate());
+        return `${y}-${m}-${day}`;
+      }
+      function atNoon(d){
+        // Noon để tránh lệch do DST/timezone khi cộng trừ ngày
+        return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12, 0, 0, 0);
+      }
+      function startOfWeekMon(d){
+        // Mon=0..Sun=6
+        const dn = atNoon(d);
+        const js = dn.getDay(); // 0..6 (Sun..Sat)
+        const monIndex = (js + 6) % 7; // Mon=0
+        dn.setDate(dn.getDate() - monIndex);
+        return dn;
+      }
+      function isSameDate(a,b){
+        return a.getFullYear() === b.getFullYear()
+          && a.getMonth() === b.getMonth()
+          && a.getDate() === b.getDate();
+      }
+      function normalizeAnchorToSaturday(dateObj){
+        const d = atNoon(dateObj);
+        // JS: Sat=6
+        const js = d.getDay();
+        const diff = (6 - js + 7) % 7;
+        d.setDate(d.getDate() + diff);
+        return d;
+      }
+      function mod(n,m){ return ((n % m) + m) % m; }
+      function weeksDiff(a,b){
+        // a - b in weeks, rounded to nearest int based on days
+        const MS_DAY = 24*60*60*1000;
+        const da = atNoon(a).getTime();
+        const db = atNoon(b).getTime();
+        const days = Math.round((da - db) / MS_DAY);
+        return Math.round(days / 7);
+      }
+      function isWorkingSaturday(satDate, anchorSaturday){
+        const w = weeksDiff(satDate, anchorSaturday);
+        return mod(w, 2) === 0;
+      }
+      function fmtDDMM(d){
+        return `${pad2(d.getDate())}/${pad2(d.getMonth()+1)}`;
+      }
+
+      function buildYearOptions(){
+        const now = new Date();
+        const y = now.getFullYear();
+        const years = [y - 1, y, y + 1, y + 2];
+        $year.innerHTML = years.map(v => `<option value="${v}">${v}</option>`).join("");
+        $year.value = String(y);
+      }
+
+      function defaultAnchorForYear(year){
+        // Mặc định: Thứ 7 gần nhất kế tiếp trong năm đã chọn (hoặc hôm nay nếu trùng T7)
+        const now = atNoon(new Date());
+        const base = (now.getFullYear() === year) ? now : atNoon(new Date(year, 0, 1));
+        const js = base.getDay(); // Sun..Sat
+        const diff = (6 - js + 7) % 7;
+        const sat = atNoon(base);
+        sat.setDate(sat.getDate() + diff);
+        return sat;
+      }
+
+      function renderYear(year, anchorInputDate){
+        const anchorSat = normalizeAnchorToSaturday(anchorInputDate);
+        $calendar.innerHTML = "";
+
+        const today = atNoon(new Date());
+        const startMonth = (year === today.getFullYear()) ? today.getMonth() : 0;
+
+        for (let month = startMonth; month < 12; month++){
+          const first = atNoon(new Date(year, month, 1));
+          const last = atNoon(new Date(year, month + 1, 0));
+          const start = startOfWeekMon(first);
+          const end = startOfWeekMon(last);
+          end.setDate(end.getDate() + 6); // đến CN của tuần cuối
+
+          const monthEl = document.createElement("section");
+          monthEl.className = "month";
+
+          const header = document.createElement("div");
+          header.className = "monthHeader";
+          header.innerHTML = `
+            <div>
+              <div class="name">${VN_MONTHS[month]} <span class="small">(${year})</span></div>
+              <div class="small">Mốc Thứ 7: <code>${fmtDDMM(anchorSat)}</code></div>
+            </div>
+            <div class="small">Chu kỳ: <code>2 tuần</code></div>
+          `;
+
+          const dow = document.createElement("div");
+          dow.className = "dow";
+          dow.innerHTML = VN_DOW.map(x => `<div>${x}</div>`).join("");
+
+          const days = document.createElement("div");
+          days.className = "days";
+
+          const cur = atNoon(start);
+          while (cur <= end){
+            const cell = document.createElement("div");
+            const inMonth = cur.getMonth() === month;
+            cell.className = "day" + (inMonth ? "" : " muted") + (isSameDate(cur, today) ? " today" : "");
+
+            // Thứ 7 theo VN: T7 là dayIndex=5 trong dãy Mon..Sun
+            const monIndex = (cur.getDay() + 6) % 7; // Mon=0..Sun=6
+            const isSat = monIndex === 5;
+
+            let badge = "";
+            let note = "";
+            if (isSat){
+              const work = isWorkingSaturday(cur, anchorSat);
+              badge = `<span class="badge ${work ? "work" : "off"}">${work ? "Đi làm" : "Nghỉ"}</span>`;
+              note = `<div class="note">Thứ 7 (${work ? "tuần đi làm" : "tuần nghỉ"})</div>`;
+              cell.classList.add(work ? "satWork" : "satOff");
+            } else if (monIndex === 6){
+              note = `<div class="note">Chủ nhật</div>`;
+            }
+
+            cell.innerHTML = `
+              <div class="num">
+                <span>${cur.getDate()}</span>
+                ${badge}
+              </div>
+              ${note}
+            `;
+
+            days.appendChild(cell);
+            cur.setDate(cur.getDate() + 1);
+          }
+
+          monthEl.appendChild(header);
+          monthEl.appendChild(dow);
+          monthEl.appendChild(days);
+          $calendar.appendChild(monthEl);
+        }
+      }
+
+      function apply(){
+        const year = Number($year.value);
+        const raw = $anchor.value;
+        let anchorDate;
+
+        if (raw){
+          const [yy, mm, dd] = raw.split("-").map(Number);
+          anchorDate = atNoon(new Date(yy, mm - 1, dd));
+        } else {
+          anchorDate = defaultAnchorForYear(year);
+          $anchor.value = toISODate(anchorDate);
+        }
+        renderYear(year, anchorDate);
+      }
+
+      buildYearOptions();
+      // set initial anchor default
+      const initialYear = Number($year.value);
+      const initialAnchor = defaultAnchorForYear(initialYear);
+      $anchor.value = toISODate(initialAnchor);
+      apply();
+
+      $apply.addEventListener("click", apply);
+      $year.addEventListener("change", () => {
+        const year = Number($year.value);
+        const d = defaultAnchorForYear(year);
+        $anchor.value = toISODate(d);
+        apply();
+      });
+      $anchor.addEventListener("change", apply);
+    </script>
+  </body>
+</html>
